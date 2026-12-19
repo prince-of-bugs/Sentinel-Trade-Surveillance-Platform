@@ -1,0 +1,53 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: market-sim
+  kafka:
+    # Default matches infra/docker-compose.yml; override with KAFKA_BOOTSTRAP in AWS.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Events are serialized to JSON by MarketPublisher, so Kafka only ever sees strings.
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Wait for the broker to confirm every write (all in-sync replicas).
+      acks: all
+      properties:
+        # Idempotent producer: the broker drops duplicates caused by our own retries,
+        # and per-partition ordering survives a retry (up to 5 in-flight requests).
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        # Give up on a record after 60s total instead of retrying forever. Must be >= linger.ms + request.timeout.ms (30s).
+        delivery.timeout.ms: 60000
+        # Wait up to 10ms to batch records together: far fewer requests at 100s of events/s.
+        linger.ms: 10
+        compression.type: lz4
+
+sentinel:
+  sim:
+    enabled: ${SIM_ENABLED:true}
+    # Total events per second across orders, executions and prices.
+    rate-per-second: ${SIM_RATE:20}
+    accounts: 25
+    symbols: [AAPL, MSFT, GOOG, AMZN, TSLA]
+    # Baseline behaviour stays well below the Excessive Cancels threshold (10 cancels per fill).
+    cancel-probability: 0.30
+    # Fixed seed gives a repeatable stream for demos and debugging; remove for a different run each time.
+    seed: 42
+
+logging:
+  structured:
+    format:
+      # JSON logs; the correlationId MDC entry is included on every line.
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
