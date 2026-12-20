@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.repository;
 
 import com.sentinel.common.events.ExecutionEvent;
 import com.sentinel.common.events.OrderEvent;

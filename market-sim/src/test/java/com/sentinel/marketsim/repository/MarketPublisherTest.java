@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

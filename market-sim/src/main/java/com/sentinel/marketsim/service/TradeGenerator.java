@@ -1,5 +1,6 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.service;
 
+import com.sentinel.marketsim.model.SimProperties;
 import com.sentinel.common.events.ExecutionEvent;
 import com.sentinel.common.events.OrderAction;
 import com.sentinel.common.events.OrderEvent;
