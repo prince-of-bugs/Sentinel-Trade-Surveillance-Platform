@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.model;
 
 import java.util.Arrays;
 import java.util.Locale;

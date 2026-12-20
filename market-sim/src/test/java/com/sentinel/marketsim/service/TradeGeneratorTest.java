@@ -1,5 +1,6 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.service;
 
+import com.sentinel.marketsim.model.SimProperties;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sentinel.common.events.OrderAction;

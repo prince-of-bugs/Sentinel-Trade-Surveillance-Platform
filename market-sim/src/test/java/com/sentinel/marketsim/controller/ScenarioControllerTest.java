@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;

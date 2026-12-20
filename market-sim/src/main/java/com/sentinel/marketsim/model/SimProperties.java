@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.model;
 
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;

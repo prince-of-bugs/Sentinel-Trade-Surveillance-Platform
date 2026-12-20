@@ -1,4 +1,4 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.model;
 
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 

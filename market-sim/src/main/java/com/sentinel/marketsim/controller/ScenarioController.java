@@ -1,5 +1,6 @@
-package com.sentinel.marketsim;
+package com.sentinel.marketsim.controller;
 
+import com.sentinel.marketsim.model.ScenarioType;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
