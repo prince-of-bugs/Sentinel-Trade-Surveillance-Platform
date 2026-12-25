@@ -7,6 +7,7 @@ import com.sentinel.common.events.OrderEvent;
 import com.sentinel.common.events.PriceTick;
 import com.sentinel.common.events.Side;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -36,14 +37,26 @@ public class TradeGenerator {
     private final SimProperties props;
     private final Clock clock;
     private final Random random;
+    private final String runId;
+    private long sequence;
     private final List<String> accountIds;
     private final Map<String, BigDecimal> midPrices = new HashMap<>();
     /** Insertion ordered so the oldest open order is resolved first. */
     private final Map<String, OrderEvent> openOrders = new LinkedHashMap<>();
 
+    /** Normal use: every generator (every app start) gets a fresh random run id. */
     public TradeGenerator(SimProperties props, Clock clock) {
+        this(props, clock, UUID.randomUUID().toString());
+    }
+
+    /**
+     * @param runId identifies this run; mixed into every eventId. Tests pass a fixed value to get
+     *              fully reproducible ids, production passes a fresh one per start.
+     */
+    public TradeGenerator(SimProperties props, Clock clock, String runId) {
         this.props = props;
         this.clock = clock;
+        this.runId = runId;
         this.random = new Random(props.seed());
         this.accountIds = new ArrayList<>();
         for (int i = 1; i <= props.accounts(); i++) {
@@ -123,8 +136,13 @@ public class TradeGenerator {
         return props.symbols().get(random.nextInt(props.symbols().size()));
     }
 
-    /** Unique event id. Derived from the seeded Random so a seeded run is fully repeatable. */
+    /**
+     * Unique event id = f(runId, sequence). It is deliberately NOT drawn from the seeded Random:
+     * the seed makes the market behaviour repeatable, the runId keeps ids unique across restarts
+     * (ingest-service dedupes on eventId, so a repeated id would be silently dropped). The id is
+     * created once per event, so a Kafka retry of that event re-sends the same id.
+     */
     private String id() {
-        return new UUID(random.nextLong(), random.nextLong()).toString();
+        return UUID.nameUUIDFromBytes((runId + ":" + sequence++).getBytes(StandardCharsets.UTF_8)).toString();
     }
 }
