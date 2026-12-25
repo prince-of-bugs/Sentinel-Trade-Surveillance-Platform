@@ -1,0 +1,4 @@
+sentinel:
+  consumer:
+    # Fast retries so poison-message tests don't take seconds.
+    retry-initial-ms: 50

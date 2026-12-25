@@ -18,6 +18,33 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: case-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Plain string so a malformed payload becomes a DLT record, not a deserializer crash loop.
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      # alerts.raised has 3 partitions: one consumer thread each.
+      concurrency: 3
+
+sentinel:
+  consumer:
+    # 3 retries with exponential backoff (500ms, 1s, 2s) before the record goes to alerts.dlt.
+    retry-initial-ms: 500
+    retry-max-attempts: 3
+
+logging:
+  structured:
+    format:
+      console: ecs
+
 management:
   endpoints:
     web:
