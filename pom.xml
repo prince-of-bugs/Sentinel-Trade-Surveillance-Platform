@@ -29,6 +29,7 @@
         <module>common</module>
         <module>case-service</module>
         <module>ingest-service</module>
+        <module>market-sim</module>
     </modules>
 
     <dependencyManagement>

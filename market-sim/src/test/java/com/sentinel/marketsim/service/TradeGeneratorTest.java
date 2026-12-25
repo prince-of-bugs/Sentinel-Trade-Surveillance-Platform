@@ -25,7 +25,7 @@ class TradeGeneratorTest {
     }
 
     private static List<TradeGenerator.Next> generate(SimProperties props, int count) {
-        var generator = new TradeGenerator(props, CLOCK);
+        var generator = new TradeGenerator(props, CLOCK, "test-run");
         var out = new ArrayList<TradeGenerator.Next>();
         for (int i = 0; i < count; i++) {
             out.add(generator.next());
@@ -94,5 +94,34 @@ class TradeGeneratorTest {
                 .filter(n -> n.order() != null && n.order().isCancel()).count();
         long fills = generate(props(11, 0.30), 5000).stream().filter(n -> n.execution() != null).count();
         assertThat((double) cancels / fills).isLessThan(1.0); // rule fires above 10 cancels per fill
+    }
+
+    private static String idOf(TradeGenerator.Next n) {
+        return n.order() != null ? n.order().eventId()
+                : n.execution() != null ? n.execution().eventId() : n.price().eventId();
+    }
+
+    @Test
+    void sameSeedAfterRestartDoesNotReuseEventIds() {
+        // Two app starts with the same seed 42 = two generators with different run ids.
+        var props = props(42, 0.3);
+        var first = new TradeGenerator(props, CLOCK);
+        var second = new TradeGenerator(props, CLOCK);
+        Set<String> ids = new HashSet<>();
+        for (int i = 0; i < 1000; i++) {
+            assertThat(ids.add(idOf(first.next()))).isTrue();
+        }
+        for (int i = 0; i < 1000; i++) {
+            assertThat(ids.add(idOf(second.next()))).as("eventId collided across runs").isTrue();
+        }
+    }
+
+    @Test
+    void sameSeedAndRunIdStillReproducesIdenticalIds() {
+        var a = new TradeGenerator(props(42, 0.3), CLOCK, "r1");
+        var b = new TradeGenerator(props(42, 0.3), CLOCK, "r1");
+        for (int i = 0; i < 200; i++) {
+            assertThat(a.next()).isEqualTo(b.next());
+        }
     }
 }
