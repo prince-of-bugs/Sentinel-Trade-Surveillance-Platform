@@ -7,6 +7,7 @@
 #   PostgreSQL  localhost:5432     db/user/password: sentinel
 #   MongoDB     localhost:27017    db: sentinel
 #   Redis       localhost:6379
+#   Keycloak    http://localhost:8180   realm: sentinel (demo users analyst/supervisor/admin, password = username)
 #
 # Wipe all data:  docker compose -f infra/docker-compose.yml down -v
 
@@ -111,6 +112,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Local identity provider. DEV ONLY: start-dev, H2 storage, demo passwords. The realm (3 roles,
+  # a demo user per role, a public client for the UIs) is imported from keycloak/sentinel-realm.json.
+  # Get a token:
+  #   curl -s -d grant_type=password -d client_id=sentinel-web -d username=analyst -d password=analyst \
+  #     http://localhost:8180/realms/sentinel/protocol/openid-connect/token
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    container_name: sentinel-keycloak
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "8180:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/sentinel-realm.json:/opt/keycloak/data/import/sentinel-realm.json:ro
 
 volumes:
   kafka-data:

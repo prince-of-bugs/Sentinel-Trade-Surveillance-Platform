@@ -14,6 +14,11 @@
     <name>Sentinel :: Case Service</name>
     <description>Alerts, investigation cases, notes and audit trail. Owns the PostgreSQL schema.</description>
 
+    <properties>
+        <!-- springdoc 3.x is the line built for Spring Boot 4 / Spring Framework 7 -->
+        <springdoc.version>3.3.1</springdoc.version>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.sentinel</groupId>
@@ -32,6 +37,23 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- OpenAPI 3 spec at /v3/api-docs and Swagger UI at /swagger-ui.html, generated from the controllers -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Stateless auth: validates JWTs issued by Keycloak (local) / Cognito (optional, AWS). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
 
         <!-- Schema migrations. Boot 4 needs the Flyway starter, not just flyway-core. -->
@@ -62,6 +84,16 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

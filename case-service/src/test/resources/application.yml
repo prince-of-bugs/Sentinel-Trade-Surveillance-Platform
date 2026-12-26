@@ -1,3 +1,17 @@
+# NOTE: this file shadows src/main/resources/application.yml on the test classpath, so anything the
+# tests rely on from the main file must be repeated here.
+spring:
+  kafka:
+    consumer:
+      # Without this the consumer defaults to "latest" and silently skips a record produced before
+      # partition assignment finished, which makes Kafka tests flaky.
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Never contacted: the issuer's keys are fetched lazily and the tests don't call secured URLs.
+          issuer-uri: http://localhost:8180/realms/sentinel
 sentinel:
   consumer:
     # Fast retries so poison-message tests don't take seconds.
