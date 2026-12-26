@@ -3,11 +3,12 @@ package com.sentinel.cases.repository;
 import com.sentinel.cases.domain.Alert;
 import java.time.Instant;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface AlertRepository extends JpaRepository<Alert, String> {
+public interface AlertRepository extends JpaRepository<Alert, String>, JpaSpecificationExecutor<Alert> {
 
     /**
      * Native insert so the JSON evidence is cast to jsonb explicitly. {@code ON CONFLICT (id) DO NOTHING}
