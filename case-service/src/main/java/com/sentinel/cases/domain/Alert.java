@@ -59,6 +59,7 @@ public class Alert {
     public String getSummary() { return summary; }
     public Short getRiskScore() { return riskScore; }
     public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
     public String getEvidence() { return evidence; }
     public Instant getRaisedAt() { return raisedAt; }
     public Instant getCreatedAt() { return createdAt; }

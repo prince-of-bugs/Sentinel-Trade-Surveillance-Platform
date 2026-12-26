@@ -6,6 +6,7 @@ import static com.sentinel.cases.security.Roles.SUPERVISOR;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,6 +20,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * replica can serve it.
  */
 @Configuration
+// Turns on @PreAuthorize on controllers: a second check behind the URL rules below.
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -38,6 +41,8 @@ public class SecurityConfig {
                         // still need a token ("Authorize" button).
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",
                                 "/swagger-ui/**").permitAll()
+                        // Coarse gate: any Sentinel role may reach the alert queue and cases. Which
+                        // *changes* each role may make (closing, reassigning) is decided in CaseService.
                         .requestMatchers("/alerts/**", "/cases/**").hasAnyRole(ANALYST, SUPERVISOR, ADMIN)
                         // Everything else (other actuator endpoints, future admin APIs): admins only.
                         .anyRequest().hasRole(ADMIN))
@@ -48,6 +53,8 @@ public class SecurityConfig {
     JwtAuthenticationConverter jwtConverter() {
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(new RealmRoleConverter());
+        // Authentication.getName() becomes the Keycloak username (used for assignee, note author, audit).
+        converter.setPrincipalClaimName("preferred_username");
         return converter;
     }
 }
