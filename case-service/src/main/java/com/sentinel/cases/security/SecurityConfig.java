@@ -34,6 +34,10 @@ public class SecurityConfig {
                         // Spring forwards failures (a 404, an exception) to /error. If that internal hop
                         // needed a role too, a missing page would be reported as 403 instead of 404.
                         .requestMatchers("/error").permitAll()
+                        // API docs describe the contract, not the data. Calls made from Swagger UI
+                        // still need a token ("Authorize" button).
+                        .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",
+                                "/swagger-ui/**").permitAll()
                         .requestMatchers("/alerts/**", "/cases/**").hasAnyRole(ANALYST, SUPERVISOR, ADMIN)
                         // Everything else (other actuator endpoints, future admin APIs): admins only.
                         .anyRequest().hasRole(ADMIN))

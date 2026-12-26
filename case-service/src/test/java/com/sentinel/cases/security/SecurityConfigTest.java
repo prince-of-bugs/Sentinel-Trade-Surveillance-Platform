@@ -53,6 +53,14 @@ class SecurityConfigTest {
     }
 
     @Test
+    void apiDocsAndHealthNeedNoToken() throws Exception {
+        // Not served in this slice (404), but crucially not 401: the security chain let them through.
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isNotFound());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isNotFound());
+        mvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void invalidTokenIs401() throws Exception {
         when(jwtDecoder.decode("forged")).thenThrow(new BadJwtException("bad signature"));
         mvc.perform(get("/alerts").header("Authorization", "Bearer forged")).andExpect(status().isUnauthorized());
